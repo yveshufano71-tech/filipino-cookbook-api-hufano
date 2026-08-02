@@ -1,0 +1,19 @@
+{
+    "name": "josh/filipino-foods-api",
+    "description": "REST API for Filipino Foods using Slim Framework 4, PDO, and MySQL",
+    "type": "project",
+    "require": {
+        "php": "^8.0",
+        "slim/slim": "^4.12",
+        "slim/psr7": "^1.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}
