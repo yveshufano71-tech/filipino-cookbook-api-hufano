@@ -103,7 +103,7 @@ The Filipino Cookbook API is a RESTful web service that allows users to access a
 ## Step 1. Clone Repository
 
 ```bash
-git clone https://github.com/yveshufano71-tech/filipino-cookbook-api-labayog.git
+git clone https://github.com/yveshufano71-tech/filipino-cookbook-api-hufano.git
 ```
 
 ## Step 2. Open Project
