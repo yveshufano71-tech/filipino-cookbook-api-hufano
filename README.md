@@ -1,355 +1,357 @@
-Filipino Cookbook API
-A secured RESTful API developed using the Slim Framework that provides information about traditional Filipino dishes, their categories, origins, and ingredients. The API supports CRUD (Create, Read, Update, Delete) operations and protects all API endpoints using Bearer Token Authentication.
+<<<<<<< HEAD
+# Filipino Foods REST API
 
-Security Notice
+A REST API built with **PHP 8**, **Slim Framework 4**, **PDO**, and **MySQL**, sitting on top of your existing `filipino_cookbook_api` database (`filipino_foods_relationship.sql`). The database structure is untouched — this project only adds a PHP/Slim layer on top of it.
 
-This repository does not include real database passwords, authentication tokens, API keys, personal access tokens, or server credentials. Sensitive configuration values have been replaced with placeholders to follow secure development practices.
+---
 
-1. API Title
-Filipino Cookbook API
+## 1. Folder Structure
 
-2. API Description
-The Filipino Cookbook API is a RESTful web service that allows users to access and manage information about Filipino foods. It provides structured JSON responses and uses token-based authentication to secure all API endpoints.
+```
+filipino-foods-api/
+├── composer.json
+├── .env.example
+├── filipino_foods_relationship.sql      # your original schema (for reference / re-import)
+├── public/
+│   └── index.php                        # front controller / entry point
+├── src/
+│   ├── Config/
+│   │   └── Database.php                 # PDO connection
+│   ├── Middleware/
+│   │   └── AuthMiddleware.php           # Bearer token check
+│   ├── Controllers/
+│   │   ├── AuthController.php           # POST /login
+│   │   ├── FoodController.php           # foods CRUD + ingredient links
+│   │   ├── CategoryController.php       # categories CRUD
+│   │   ├── OriginController.php         # origins CRUD
+│   │   └── IngredientController.php     # ingredients CRUD + reverse lookup
+│   └── Routes/
+│       └── routes.php                   # every route in the app
+└── vendor/                              # created by `composer install`
+```
 
-Purpose of the API
-Provide a centralized database of Filipino dishes.
-Demonstrate REST API development using PHP and Slim Framework.
-Practice CRUD operations with secured API endpoints.
-Type of Information Provided
-Filipino foods
-Food categories
-Food origins
-Ingredients
-Cooking instructions
-Intended Users
-Students learning REST API Development
-Developers integrating Filipino food information
-Instructors and evaluators
-Main Functions
-Retrieve all Filipino foods
-Search foods by name
-Retrieve a specific food
-Retrieve categories
-Retrieve ingredients
-Add new food
-Update existing food
-Delete food
-Authenticate requests using Bearer Token
-Return responses in JSON format
-Technologies Used
-PHP
-Slim Framework
-MySQL
-Composer
-JSON
-Apache
-XAMPP
-3. Features
-Retrieve all Filipino foods
-Search food by name
-Retrieve a specific food
-Retrieve food categories
-Retrieve ingredients
-Add a new food
-Update food information
-Delete food
-Bearer Token Authentication
-JSON Responses
-Proper HTTP Status Codes
-Error Handling
-4. Technologies Used
-Category	Technology
-Programming Language	PHP 8
-Framework	Slim Framework 4
-Database	MySQL
-Dependency Manager	Composer
-Data Format	JSON
-Local Server	Apache / PHP Built-in Server
-Development Environment	Visual Studio Code
-Local Server Package	XAMPP
-API Testing	Thunder Client / Postman
-Version Control	Git
-Repository Hosting	GitHub
-5. Installation Instructions
-Step 1. Clone Repository
-git clone https://github.com/xianellelabayog-commits/filipino-cookbook-api-labayog.git
-Step 2. Open Project
-cd filipino-cookbook-api-labayog
-Step 3. Install Dependencies
+---
+
+## 2. Installation Guide (step-by-step)
+
+### Step 1 — Prerequisites
+- XAMPP (or any PHP 8.0+ + MySQL stack) — you already use this with SQLyog
+- [Composer](https://getcomposer.org/download/) installed globally
+- VS Code + Thunder Client extension
+
+### Step 2 — Import the database
+1. Start MySQL in XAMPP.
+2. Open SQLyog (or phpMyAdmin) and run `filipino_foods_relationship.sql`. This recreates the `filipino_cookbook_api` database exactly as you already have it — nothing in this project alters that schema.
+
+### Step 3 — Place the project
+Copy the `filipino-foods-api` folder anywhere convenient (it does **not** need to be inside `htdocs` if you use Composer's built-in server — see Step 5).
+
+### Step 4 — Install dependencies
+Open a terminal in the project root and run:
+```bash
 composer install
-Step 4. Import Database
-Import the provided SQL file into MySQL.
+```
+This downloads Slim 4, the PSR-7 implementation, and generates `vendor/autoload.php`.
 
-Database Name
+### Step 5 — Configure the database connection
+Open `src/Config/Database.php` and confirm these match your XAMPP MySQL setup (defaults shown are standard XAMPP):
+```php
+private string $host     = 'localhost';
+private string $db_name  = 'filipino_cookbook_api';
+private string $username = 'root';
+private string $password = '';
+```
 
-filipino_cookbook_api
-Step 5. Configure Database
-Create a local configuration file or use environment variables to store your database credentials.
-
-Example:
-
-DB_HOST=localhost
-DB_NAME=your_database_name
-DB_USER=your_database_username
-DB_PASS=your_database_password
-Important: Do not upload configuration files containing real credentials to GitHub.
-
-Step 6. Start Local Server
-cd C:\xampp\htdocs\filipino-cookbook-api-labayog
-
+### Step 6 — Run the API
+From the project root:
+```bash
 php -S localhost:8000 -t public
-The API will be available at:
+```
+Your API is now live at `http://localhost:8000`.
 
-http://localhost:8000
-6. Database Setup
-Database Name
-filipino_cookbook_api
-SQL File
-filipino_cookbook_api.sql
-Tables
-foods
-categories
-origins
-ingredients
-food_ingredients
-Relationships
-categories
-      |
-      |
-    foods
-   /     \
-origins  food_ingredients
-               |
-          ingredients
-7. Base URL
-http://localhost:8000/api
-8. Authentication
-All /api endpoints require a valid Bearer Token except the Welcome Route.
+*(Alternative: put the folder in `htdocs` and point Apache's document root at the `public/` folder, then browse to `http://localhost/filipino-foods-api/public`.)*
 
-Required Headers
-Authorization: Bearer YOUR_API_TOKEN
-Accept: application/json
-Content-Type: application/json
-Security Notice: The actual Bearer Token used during development is intentionally excluded from this repository. Configure your own token locally or store it securely using environment variables.
+### Step 7 — Test with Thunder Client
+Open VS Code → Thunder Client → New Request, and follow the endpoint list below. Start with `/login` to get your token, then attach it as a Bearer token on every other request.
 
-If authentication fails, the API returns:
+---
 
+## 3. Authentication
+
+### `POST /api/login`
+No token required. This is the only public endpoint.
+
+**Request body:**
+```json
 {
-    "status": "error",
-    "message": "Unauthorized access."
+  "username": "admin",
+  "password": "admin123"
 }
-9. Endpoint Documentation
-1. Welcome Route
-GET /
-Returns the public welcome message.
+```
 
-Request
-
-GET http://localhost:8000/
-Response
-
+**Success response — `200 OK`:**
+```json
 {
-    "message":"Welcome to the Secured Filipino Cookbook API",
-    "note":"Use a valid Bearer token to access /api endpoints."
+  "token": "dmmmsu-cookbook-token-2026"
 }
-2. Get All Foods
-GET /api/foods
-Headers
+```
 
-Authorization: Bearer YOUR_API_TOKEN
-Request
-
-GET http://localhost:8000/api/foods
-3. Get Food by ID
-GET /api/foods/{id}
-Existing
-
-GET http://localhost:8000/api/foods/2
-Non-existing
-
-GET http://localhost:8000/api/foods/55
-404 Response
-
+**Failure response — `401 Unauthorized`:**
+```json
 {
-    "status":"error",
-    "message":"Food not found"
+  "status": 401,
+  "error": "Invalid username or password"
 }
-4. Search Food
-GET /api/foods/search/{name}
-Existing
+```
 
-GET http://localhost:8000/api/foods/search/adobo
-Non-existing
+### Using the token
+Every other endpoint is now under the `/api` prefix and requires this header:
+```
+Authorization: Bearer dmmmsu-cookbook-token-2026
+```
 
-GET http://localhost:8000/api/foods/search/curry
-404 Response
-
+**Missing/invalid token response — `401 Unauthorized`:**
+```json
 {
-    "status":"error",
-    "message":"No food found matching 'curry'."
+  "status": 401,
+  "error": "Unauthorized",
+  "message": "Authorization header is missing"
 }
-5. Get Categories
-GET /api/categories
-GET http://localhost:8000/api/categories
-6. Get Ingredients
-GET /api/ingredients
-GET http://localhost:8000/api/ingredients
-7. Add New Food
-POST /api/foods
-POST http://localhost:8000/api/foods
-Body
+```
 
+In Thunder Client: go to the **Auth** tab of each request → select **Bearer** → paste `dmmmsu-cookbook-token-2026`. Or add it manually under **Headers**.
+
+---
+
+## 4. Endpoint Reference
+
+All base URLs below assume `http://localhost:8000`. All request/response bodies are JSON.
+
+### 4.1 Categories
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/categories` | List all categories |
+| GET | `/api/categories/{id}` | Get one category |
+| POST | `/api/categories` | Create a category |
+| PUT | `/api/categories/{id}` | Update a category |
+| DELETE | `/api/categories/{id}` | Delete a category |
+
+**POST /api/categories** body:
+```json
+{ "category_id": 8, "category_name": "Beverage" }
+```
+`201 Created`:
+```json
+{ "message": "Category created successfully" }
+```
+
+**GET /api/categories** → `200 OK`:
+```json
 {
-    "food_name":"Dinengdeng",
-    "category_id":3,
-    "origin_id":4,
-    "instructions":"Boil vegetables with bagoong-based broth and add grilled fish before serving.",
-    "ingredient_ids":[10,15,22]
+  "data": [
+    { "category_id": 1, "category_name": "Appetizer" },
+    { "category_id": 2, "category_name": "Dessert" }
+  ]
 }
-Success Response
+```
 
+**GET /api/categories/99** (does not exist) → `404 Not Found`:
+```json
+{ "status": 404, "error": "Category not found" }
+```
+
+### 4.2 Origins
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/origins` | List all origins |
+| GET | `/api/origins/{id}` | Get one origin |
+| POST | `/api/origins` | Create an origin |
+| PUT | `/api/origins/{id}` | Update an origin |
+| DELETE | `/api/origins/{id}` | Delete an origin |
+
+**POST /api/origins** body:
+```json
+{ "origin_id": 5, "origin_name": "Pampanga" }
+```
+
+### 4.3 Ingredients
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/ingredients` | List all ingredients |
+| GET | `/api/ingredients/{id}` | Get one ingredient |
+| POST | `/api/ingredients` | Create an ingredient |
+| PUT | `/api/ingredients/{id}` | Update an ingredient |
+| DELETE | `/api/ingredients/{id}` | Delete an ingredient |
+| GET | `/api/ingredients/{id}/foods` | **All foods that use this ingredient** |
+
+**GET /api/ingredients/26/foods** (Garlic, ingredient_id 26) → `200 OK`:
+```json
 {
-    "status":"success",
-    "message":"Food added successfully."
+  "ingredient_id": 26,
+  "ingredient_name": "Garlic",
+  "foods": [
+    {
+      "food_id": 1,
+      "food_name": "Adobo",
+      "category_name": "Main Dish",
+      "origin_name": "Philippines",
+      "instructions": "Marinate the meat with soy sauce, vinegar, garlic, bay leaves, and peppercorn..."
+    }
+  ]
 }
-8. Update Food
-PUT /api/foods/{id}
-PUT http://localhost:8000/api/foods/16
-Body
+```
 
+### 4.4 Foods
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/foods` | List all foods (with category, origin, ingredients) |
+| GET | `/api/foods/{id}` | Get one food (with category, origin, ingredients) |
+| POST | `/api/foods` | Create a food |
+| PUT | `/api/foods/{id}` | Update a food |
+| DELETE | `/api/foods/{id}` | Delete a food |
+| GET | `/api/foods/search/{name}` | **Search foods by (partial) name** |
+| GET | `/api/foods/{id}/ingredients` | **All ingredients of this food** |
+| POST | `/api/foods/{id}/ingredients` | **Assign an ingredient to this food** |
+| DELETE | `/api/foods/{id}/ingredients/{ingredient_id}` | **Remove an ingredient from this food** |
+
+**GET /api/foods/1** → `200 OK`:
+```json
 {
-    "food_name":"Dinengdeng Ilocano",
-    "category_id":3,
-    "origin_id":4,
-    "instructions":"Cook the vegetables in bagoong broth and serve with grilled fish.",
-    "ingredient_ids":[10,15,22]
+  "data": {
+    "food_id": 1,
+    "food_name": "Adobo",
+    "category_name": "Main Dish",
+    "origin_name": "Philippines",
+    "instructions": "Marinate the meat with soy sauce, vinegar, garlic, bay leaves, and peppercorn. Simmer until the meat becomes tender and the sauce is reduced.",
+    "ingredients": [
+      { "ingredient_id": 4, "ingredient_name": "Bay leaves" },
+      { "ingredient_id": 26, "ingredient_name": "Garlic" },
+      { "ingredient_id": 18, "ingredient_name": "Cooking oil" },
+      { "ingredient_id": 44, "ingredient_name": "Peppercorn" },
+      { "ingredient_id": 54, "ingredient_name": "Soy sauce" },
+      { "ingredient_id": 64, "ingredient_name": "Vinegar" }
+    ]
+  }
 }
-Success Response
+```
 
+**GET /api/foods/search/dinengdeng** → `200 OK` (matches "Dinengdeng" case-insensitively, wherever the term appears in the name):
+```json
 {
-    "status":"success",
-    "message":"Food updated successfully."
+  "query": "dinengdeng",
+  "count": 0,
+  "data": []
 }
-9. Delete Food
-DELETE /api/foods/{id}
-DELETE http://localhost:8000/api/foods/16
-Success Response
+```
+*(Note: your current data set doesn't include Dinengdeng — try `search/adobo` or `search/pan` for real matches, e.g. `search/pan` returns "Pancit Canton".)*
 
+**POST /api/foods** body (creating a new food, optionally linking ingredients right away):
+```json
 {
-    "status":"success",
-    "message":"Food deleted successfully."
+  "food_id": 16,
+  "food_name": "Sisig",
+  "category_id": 4,
+  "origin_id": 1,
+  "instructions": "Grill pork face and ears until charred. Chop finely, saute with onions, chili, and calamansi, then serve on a sizzling plate.",
+  "ingredient_ids": [45, 40, 15, 10]
 }
-10. HTTP Status Codes
-Status Code	Meaning
-200	Request completed successfully
-201	Resource created successfully
-400	Invalid request or parameter
-401	Missing or invalid authentication
-404	Resource not found
-405	Method not allowed
-409	Duplicate resource
-500	Internal server error
-11. Testing Evidence
-The following screenshots present the testing results of the Filipino Cookbook API using Thunder Client.
+```
+`201 Created`:
+```json
+{ "message": "Food created successfully", "food_id": 16 }
+```
 
-A1. Public Welcome Route
-Endpoint
-
-GET http://localhost:8000/
-
-
-A2. Get All Foods
-GET http://localhost:8000/api/foods
-
-
-A3. Get Food by ID (Existing)
-GET http://localhost:8000/api/foods/2
-
-
-A4. Get Food by ID (Non-Existing)
-GET http://localhost:8000/api/foods/55
-
-
-A5. Search Food by Name (Existing)
-GET http://localhost:8000/api/foods/search/adobo
-
-
-A6. Search Food by Name (Non-Existing)
-GET http://localhost:8000/api/foods/search/curry
-
-
-A7. Get All Categories
-GET http://localhost:8000/api/categories
-
-
-A8. Get All Ingredients
-GET http://localhost:8000/api/ingredients
-
-
-A9. Create New Food (POST)
-POST http://localhost:8000/api/foods
+**PUT /api/foods/16** body:
+```json
 {
-  "food_name": "Dinengdeng",
-  "category_id": 3,
-  "origin_id": 4,
-  "instructions": "Boil vegetables with bagoong-based broth and add grilled fish before serving.",
-  "ingredient_ids": [10, 15, 22]
+  "food_name": "Sisig",
+  "category_id": 4,
+  "origin_id": 1,
+  "instructions": "Updated instructions..."
 }
+```
 
+**DELETE /api/foods/16** → `200 OK`:
+```json
+{ "message": "Food deleted successfully" }
+```
 
-A10. Update Existing Food (PUT)
-PUT http://localhost:8000/api/foods/16
+**GET /api/foods/1/ingredients** → `200 OK`:
+```json
 {
-  "food_name": "Dinengdeng Ilocano",
-  "category_id": 3,
-  "origin_id": 4,
-  "instructions": "Cook the vegetables in bagoong broth and serve with grilled fish.",
-  "ingredient_ids": [10, 15, 22]
+  "food_id": 1,
+  "food_name": "Adobo",
+  "ingredients": [
+    { "ingredient_id": 4, "ingredient_name": "Bay leaves" },
+    { "ingredient_id": 26, "ingredient_name": "Garlic" }
+  ]
 }
+```
 
+**POST /api/foods/1/ingredients** body (assign ingredient 52 "Shrimp" to Adobo):
+```json
+{ "ingredient_id": 52 }
+```
+`201 Created`:
+```json
+{ "message": "Ingredient assigned to food successfully" }
+```
+If already linked → `400 Bad Request`:
+```json
+{ "status": 400, "error": "This ingredient is already assigned to this food" }
+```
 
-A11. Delete Food (DELETE)
-DELETE http://localhost:8000/api/foods/16
+**DELETE /api/foods/1/ingredients/52** → `200 OK`:
+```json
+{ "message": "Ingredient removed from food successfully" }
+```
+If not linked → `404 Not Found`:
+```json
+{ "status": 404, "error": "That ingredient is not assigned to this food" }
+```
 
+---
 
-12. Security
-This project follows secure development practices.
+## 5. HTTP Status Codes Used
 
-The repository does not include:
+| Code | Meaning | When |
+|---|---|---|
+| 200 | OK | Successful GET / PUT / DELETE |
+| 201 | Created | Successful POST (new resource created) |
+| 400 | Bad Request | Missing required field, duplicate link |
+| 401 | Unauthorized | Missing/invalid login or Bearer token |
+| 404 | Not Found | Resource ID doesn't exist |
+| 500 | Server Error | Database or unexpected error |
 
-Database passwords
-Private API keys
-Bearer authentication tokens
-Personal access tokens
-Server credentials
-Environment configuration files
-Create your own local configuration (for example, a .env file) and ensure it is added to .gitignore before pushing your project to GitHub.
+---
 
-Example .gitignore entries:
+## 6. Thunder Client Quick-Test Checklist
 
-.env
-.env.local
-config.php
-settings.php
-13. Developer Information
-Student Name
+Run these in order to smoke-test the whole API:
 
-Xianelle Jodi G. Labayog
+1. `POST /login` → copy the returned `token`
+2. `GET /api/categories` (with Bearer token) → should list 7 categories
+3. `GET /api/origins` → should list 4 origins
+4. `GET /api/ingredients` → should list 64 ingredients
+5. `GET /api/foods` → should list 15 foods, each with resolved category/origin names and an `ingredients` array
+6. `GET /api/foods/1` → Adobo, with 6 ingredients
+7. `GET /api/ingredients/26/foods` → Garlic, should list every food containing garlic
+8. `POST /api/foods/1/ingredients` with `{"ingredient_id": 52}` → assigns Shrimp to Adobo
+9. `GET /api/foods/1/ingredients` again → Shrimp now appears
+10. `DELETE /api/foods/1/ingredients/52` → removes it again
+11. `GET /api/foods` with **no** Authorization header → should return `401`
 
-Course and Section
+---
 
-Bachelor of Science in Information Technology 4C
+## 7. Notes
 
-GitHub Username
-
-yveshufano71-tech
-
-Repository
-
-https://github.com/yveshufano71-tech/filipino-cookbook-api-hufano
-
-Date Completed
-
-July 23, 2026
-License
-This project was developed for educational purposes as part of the REST API Development Laboratory Activity using the Slim Framework.
+- This project reads your **existing** database as-is; it never runs `CREATE DATABASE` or `CREATE TABLE`. `filipino_foods_relationship.sql` is included only for reference/re-import.
+- The auth token is a fixed string (`dmmmsu-cookbook-token-2026`) per your spec, not a real JWT — good for a school assignment, but in production you'd want expiring, signed tokens and hashed passwords.
+- Deleting a category, origin, or ingredient that's still referenced by a food will hit the schema's `ON DELETE RESTRICT` constraint and return a `500` with the MySQL error message — that's expected behavior of your existing schema, not a bug.
+=======
+# filipino-cookbook-api-hufano
+>>>>>>> 8be33182e3c6ca56756a37a0e20c1da0847c04a4
