@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Filipino Cookbook API — Explorer</title>
+<style>
+  :root{
+    --bg: #1B1410;
+    --bg-soft: #221912;
+    --surface: #2A1F18;
+    --surface-hi: #33261C;
+    --line: #4A392A;
+    --gold: #C9A227;
+    --gold-soft: #E4C85A;
+    --leaf: #4F6F52;
+    --leaf-soft: #7A9B7D;
+    --chili: #C1502E;
+    --text: #F3E9DA;
+    --text-muted: #B8A98E;
+    --text-dim: #8A7B65;
+    --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', Palatino, serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:
+      radial-gradient(ellipse at 15% 0%, rgba(201,162,39,0.08), transparent 45%),
+      radial-gradient(ellipse at 85% 15%, rgba(79,111,82,0.10), transparent 40%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a{ color: inherit; }
+
+  /* ---------- Header ---------- */
+  .topbar{
+    position: sticky; top:0; z-index: 40;
+    background: rgba(27,20,16,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width: 1180px; margin: 0 auto;
+    padding: 18px 24px;
+    display:flex; align-items:center; justify-content: space-between;
+    gap: 20px; flex-wrap: wrap;
+  }
+  .brand{ display:flex; align-items:center; gap: 12px; }
+  .brand-mark{
+    width: 38px; height: 38px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--gold-soft), var(--gold) 55%, #8a6c14 100%);
+    display:flex; align-items:center; justify-content:center;
+    font-size: 18px; box-shadow: 0 0 0 1px rgba(0,0,0,0.2), 0 4px 10px rgba(201,162,39,0.25);
+    flex-shrink:0;
+  }
+  .brand-text h1{
+    font-family: var(--font-display);
+    font-size: 20px; margin: 0; letter-spacing: 0.3px; font-weight: 700;
+  }
+  .brand-text p{
+    margin: 2px 0 0; font-size: 11.5px; letter-spacing: 1.6px; text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .endpoint-pill{
+    font-family: var(--font-mono); font-size: 12px; color: var(--leaf-soft);
+    background: rgba(79,111,82,0.14); border: 1px solid rgba(122,155,125,0.35);
+    padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+  }
+  .endpoint-pill b{ color: var(--gold-soft); font-weight: 600; }
+
+  /* ---------- Hero / controls ---------- */
+  .controls-wrap{ max-width: 1180px; margin: 0 auto; padding: 30px 24px 6px; }
+  .hero-line{
+    font-family: var(--font-display); font-size: 15px; color: var(--text-muted);
+    max-width: 640px; line-height: 1.55; margin: 0 0 22px;
+  }
+  .hero-line em{ color: var(--gold-soft); font-style: normal; }
+
+  .search-row{ display:flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .search-box{
+    flex: 1 1 280px; position: relative;
+  }
+  .search-box input{
+    width:100%; padding: 12px 16px 12px 40px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    color: var(--text); font-size: 14.5px; font-family: var(--font-body);
+    outline: none; transition: border-color .15s;
+  }
+  .search-box input:focus{ border-color: var(--gold); }
+  .search-box input::placeholder{ color: var(--text-dim); }
+  .search-box::before{
+    content: "⌕"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text-dim); font-size: 17px;
+  }
+  .add-btn{
+    padding: 12px 20px; border-radius: 10px; border: 1px solid var(--gold);
+    background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+    color: #241A08; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    white-space: nowrap; letter-spacing: 0.2px;
+    transition: transform .12s, box-shadow .12s;
+  }
+  .add-btn:hover{ transform: translateY(-1px); box-shadow: 0 6px 16px rgba(201,162,39,0.25); }
+
+  .filter-row{ display:flex; gap: 22px; flex-wrap: wrap; margin-bottom: 8px; }
+  .filter-group{ display:flex; flex-direction: column; gap: 8px; }
+  .filter-label{
+    font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-dim);
+  }
+  .chip-row{ display:flex; flex-wrap: wrap; gap: 8px; }
+  .chip{
+    padding: 6px 13px; border-radius: 999px; font-size: 12.5px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text-muted);
+    cursor: pointer; transition: all .12s; user-select:none;
+  }
+  .chip:hover{ border-color: var(--gold); color: var(--text); }
+  .chip.active{ background: var(--gold); border-color: var(--gold); color: #241A08; font-weight: 700; }
+  .chip.active.leaf{ background: var(--leaf); border-color: var(--leaf); color: #0E150F; }
+
+  .result-count{
+    margin: 18px 0 4px; font-size: 12px; color: var(--text-dim); font-family: var(--font-mono);
+  }
+
+  /* ---------- Grid ---------- */
+  .grid{
+    max-width: 1180px; margin: 0 auto; padding: 10px 24px 60px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 18px;
+  }
+  .card{
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px; cursor: pointer; position: relative; overflow: hidden;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+    display:flex; flex-direction: column; min-height: 190px;
+  }
+  .card::before{
+    content:""; position:absolute; top:0; left:0; right:0; height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--leaf));
+    opacity: 0; transition: opacity .15s;
+  }
+  .card:hover{ transform: translateY(-3px); border-color: var(--gold); box-shadow: 0 10px 26px rgba(0,0,0,0.35); }
+  .card:hover::before{ opacity: 1; }
+  .card-id{
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--text-dim); margin-bottom: 10px;
+  }
+  .card h3{
+    font-family: var(--font-display); font-size: 21px; margin: 0 0 8px; line-height: 1.2;
+  }
+  .card-tags{ display:flex; gap:6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tag{
+    font-size: 10.5px; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.3px;
+  }
+  .tag.cat{ background: rgba(201,162,39,0.16); color: var(--gold-soft); border: 1px solid rgba(201,162,39,0.3); }
+  .tag.origin{ background: rgba(79,111,82,0.18); color: var(--leaf-soft); border: 1px solid rgba(122,155,125,0.32); }
+  .card-instr{
+    font-size: 12.5px; color: var(--text-muted); line-height: 1.5; margin: 0;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    flex: 1;
+  }
+  .card-foot{
+    margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line);
+    display:flex; align-items:center; justify-content: space-between;
+    font-size: 11px; color: var(--text-dim);
+  }
+  .card-foot .n{ color: var(--leaf-soft); font-family: var(--font-mono); }
+
+  .empty-state{
+    max-width: 1180px; margin: 40px auto; padding: 0 24px; text-align:center; color: var(--text-dim);
+    display:none;
+  }
+  .empty-state.show{ display:block; }
+
+  /* ---------- Detail panel ---------- */
+  .overlay{
+    position: fixed; inset:0; background: rgba(10,7,5,0.72);
+    display:none; align-items:flex-start; justify-content:flex-end; z-index: 100;
+  }
+  .overlay.show{ display:flex; }
+  .panel{
+    width: min(460px, 100%); height: 100%; background: var(--bg-soft);
+    border-left: 1px solid var(--line); overflow-y: auto;
+    animation: slideIn .22s ease-out;
+    padding: 26px 26px 60px;
+  }
+  @keyframes slideIn{ from{ transform: translateX(24px); opacity:0;} to{ transform: translateX(0); opacity:1;} }
+  .panel-top{ display:flex; justify-content: space-between; align-items:flex-start; margin-bottom: 6px; }
+  .close-btn{
+    background: none; border: 1px solid var(--line); color: var(--text-muted);
+    width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 16px;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .close-btn:hover{ border-color: var(--gold); color: var(--gold-soft); }
+  .panel .req{
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-bottom: 18px;
+  }
+  .panel h2{ font-family: var(--font-display); font-size: 28px; margin: 4px 0 10px; }
+  .panel .card-tags{ margin-bottom: 20px; }
+  .panel-section{ margin-top: 24px; }
+  .panel-section h4{
+    font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-dim);
+    margin: 0 0 10px; border-bottom: 1px solid var(--line); padding-bottom: 8px;
+  }
+  .ingredient-list{ display:flex; flex-wrap: wrap; gap: 8px; }
+  .ingredient-pill{
+    font-size: 12.5px; padding: 6px 12px; border-radius: 8px;
+    background: var(--surface); border: 1px solid var(--line); color: var(--text);
+  }
+  .instructions{ font-size: 14px; line-height: 1.7; color: var(--text-muted); margin: 0; }
+  .panel-actions{ display:flex; gap: 10px; margin-top: 28px; }
+  .btn-ghost{
+    flex:1; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent;
+    color: var(--text-muted); font-size: 12.5px; cursor: pointer; font-family: var(--font-mono);
+  }
+  .btn-ghost:hover{ border-color: var(--gold); color: var(--gold-soft); }
+  .btn-ghost.danger:hover{ border-color: var(--chili); color: #E8896C; }
+
+  /* ---------- Modal (add dish) ---------- */
+  .modal-overlay{
+    position: fixed; inset:0; background: rgba(10,7,5,0.72); z-index: 110;
+    display:none; align-items:center; justify-content:center; padding: 20px;
+  }
+  .modal-overlay.show{ display:flex; }
+  .modal{
+    width: min(520px, 100%); max-height: 88vh; overflow-y:auto;
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px;
+    padding: 26px; animation: slideIn .18s ease-out;
+  }
+  .modal h3{ font-family: var(--font-display); font-size: 22px; margin: 0 0 4px; }
+  .modal .req{ font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-bottom: 20px; }
+  .field{ margin-bottom: 16px; }
+  .field label{ display:block; font-size: 11.5px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 7px; }
+  .field input, .field select, .field textarea{
+    width: 100%; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 8px; color: var(--text); font-family: var(--font-body); font-size: 13.5px; outline:none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{ border-color: var(--gold); }
+  .field textarea{ resize: vertical; min-height: 70px; }
+  .field-row{ display:flex; gap: 12px; }
+  .field-row .field{ flex:1; }
+  .modal-actions{ display:flex; gap: 10px; margin-top: 18px; }
+  .btn-cancel{
+    flex:1; padding: 11px; border-radius: 8px; border: 1px solid var(--line); background: transparent;
+    color: var(--text-muted); cursor:pointer; font-size: 13px;
+  }
+  .btn-submit{
+    flex:1; padding: 11px; border-radius: 8px; border: 1px solid var(--gold); cursor:pointer; font-size: 13px;
+    background: linear-gradient(180deg, var(--gold-soft), var(--gold)); color:#241A08; font-weight:700;
+  }
+  .toast{
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--leaf); color: #0E150F; padding: 12px 22px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; z-index: 200; opacity:0; pointer-events:none;
+    transition: opacity .2s, transform .2s; font-family: var(--font-mono);
+  }
+  .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+
+  .footer-note{
+    max-width: 1180px; margin: 0 auto; padding: 0 24px 50px; color: var(--text-dim);
+    font-size: 11.5px; line-height: 1.6; border-top: 1px solid var(--line); padding-top: 22px;
+  }
+
+  ::-webkit-scrollbar{ width: 9px; }
+  ::-webkit-scrollbar-track{ background: transparent; }
+  ::-webkit-scrollbar-thumb{ background: var(--line); border-radius: 6px; }
+
+  @media (max-width: 560px){
+    .brand-text h1{ font-size: 17px; }
+    .endpoint-pill{ display:none; }
+    .panel{ width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">🍲</div>
+        <div class="brand-text">
+          <h1>Filipino Cookbook</h1>
+          <p>Slim Framework · REST API</p>
+        </div>
+      </div>
+      <div class="endpoint-pill" id="endpointPill"><b>GET</b> /api/foods</div>
+    </div>
+  </div>
+
+  <div class="controls-wrap">
+    <p class="hero-line">A browsable front end for the <em>Filipino Cookbook API</em> — every card below mirrors a row returned by <code>GET /api/foods</code>, joined against categories, origins, and ingredients exactly as modeled in the database.</p>
+
+    <div class="search-row">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search a dish — try “adobo” or “laing”…">
+      </div>
+      <button class="add-btn" id="openAddModal">+ Add a dish</button>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-group">
+        <span class="filter-label">Category</span>
+        <div class="chip-row" id="categoryChips"></div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Origin</span>
+        <div class="chip-row" id="originChips"></div>
+      </div>
+    </div>
+
+    <div class="result-count" id="resultCount"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty-state" id="emptyState">No dish matches that search — try “No food found matching” territory. Adjust filters or search term.</div>
+
+  <div class="footer-note">
+    Demo data seeded from <code>filipino_foods_relationship.sql</code> (15 foods · 7 categories · 4 origins · 64 ingredients). This page runs entirely client-side for demonstration — wiring it to the live API means swapping the in-memory arrays below for <code>fetch()</code> calls to <code>http://localhost:8000/api/…</code> with an <code>Authorization: Bearer</code> header.
+  </div>
+
+  <!-- Detail panel -->
+  <div class="overlay" id="detailOverlay">
+    <div class="panel" id="detailPanel"></div>
+  </div>
+
+  <!-- Add dish modal -->
+  <div class="modal-overlay" id="addOverlay">
+    <div class="modal">
+      <h3>Add a new dish</h3>
+      <div class="req"><b style="color:var(--gold-soft)">POST</b> /api/foods</div>
+      <form id="addForm">
+        <div class="field">
+          <label>Food name</label>
+          <input type="text" id="f_name" required placeholder="e.g. Dinengdeng">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Category</label>
+            <select id="f_category"></select>
+          </div>
+          <div class="field">
+            <label>Origin</label>
+            <select id="f_origin"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Instructions</label>
+          <textarea id="f_instructions" required placeholder="Cooking steps…"></textarea>
+        </div>
+        <div class="field">
+          <label>Ingredients (comma-separated)</label>
+          <input type="text" id="f_ingredients" placeholder="e.g. Bagoong, Garlic, Ginger">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="cancelAdd">Cancel</button>
+          <button type="submit" class="btn-submit">Save dish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+// ---------- Seed data (mirrors filipino_foods_relationship.sql) ----------
+const categories = [
+  {id:1,name:'Appetizer'},{id:2,name:'Dessert'},{id:3,name:'Grilled Dish'},
+  {id:4,name:'Main Dish'},{id:5,name:'Noodle Dish'},{id:6,name:'Soup'},{id:7,name:'Vegetable Dish'}
+];
+const origins = [
+  {id:1,name:'Bacolod'},{id:2,name:'Bicol Region'},{id:3,name:'Ilocos Region'},{id:4,name:'Philippines'}
+];
+const ingredientNames = {1:'Annatto oil',2:'Bagoong',3:'Banana blossom',4:'Bay leaves',5:'Beef shank',6:'Bell pepper',7:'Bitter melon',8:'Bone marrow',9:'Cabbage',10:'Calamansi juice',11:'Canton noodles',12:'Carrots',13:'Chicken',14:'Chicken or pork',15:'Chili peppers',16:'Coconut cream',17:'Coconut milk',18:'Cooking oil',19:'Corn',20:'Crushed ice',21:'Dried taro leaves',22:'Egg',23:'Eggplant',24:'Evaporated milk',25:'Fish sauce',26:'Garlic',27:'Ginger',28:'Green chili',29:'Green papaya',30:'Ground pork',31:'Ground rice',32:'Kangkong',33:'Kaong',34:'Leche flan',35:'Lemongrass',36:'Liver',37:'Malunggay leaves',38:'Nata de coco',39:'Okra',40:'Onion',41:'Oxtail or beef',42:'Peanut sauce',43:'Pechay',44:'Peppercorn',45:'Pork',46:'Pork belly',47:'Pork, shrimp, or fish',48:'Potatoes',49:'Radish',50:'Raisins',51:'Salt',52:'Shrimp',53:'Shrimp paste',54:'Soy sauce',55:'Spring roll wrapper',56:'Squash',57:'String beans',58:'Sweet beans',59:'Sweetened banana',60:'Tamarind mix',61:'Tomato',62:'Tomato sauce',63:'Ube ice cream',64:'Vinegar'};
+
+const foods = [
+  {id:1,name:'Adobo',category_id:4,origin_id:4,instructions:'Marinate the meat with soy sauce, vinegar, garlic, bay leaves, and peppercorn. Simmer until the meat becomes tender and the sauce is reduced.',ingredients:[14,54,64,26,4,44,18]},
+  {id:2,name:'Sinigang',category_id:6,origin_id:4,instructions:'Boil the meat or seafood with tomatoes. Add tamarind mix and vegetables, then simmer until cooked.',ingredients:[47,60,61,49,57,32,28]},
+  {id:3,name:'Kare-Kare',category_id:4,origin_id:4,instructions:'Boil the meat until tender. Add peanut sauce, ground rice, and vegetables. Serve with bagoong.',ingredients:[41,42,23,57,3,31,2]},
+  {id:4,name:'Tinola',category_id:6,origin_id:4,instructions:'Saute garlic, onion, and ginger. Add chicken and fish sauce. Pour water and simmer, then add papaya and malunggay.',ingredients:[13,27,26,40,29,37,25]},
+  {id:5,name:'Bicol Express',category_id:4,origin_id:2,instructions:'Saute garlic and onion. Add pork, shrimp paste, coconut milk, and chili peppers. Simmer until the sauce thickens.',ingredients:[45,17,53,26,40,15]},
+  {id:6,name:'Pinakbet',category_id:7,origin_id:3,instructions:'Saute tomato, garlic, and onion. Add vegetables and shrimp paste, then cook until vegetables are tender.',ingredients:[56,23,7,57,39,61,53]},
+  {id:7,name:'Laing',category_id:7,origin_id:2,instructions:'Cook dried taro leaves in coconut milk with garlic, onion, ginger, chili, and shrimp paste until creamy.',ingredients:[21,17,16,26,40,27,15,53]},
+  {id:8,name:'Menudo',category_id:4,origin_id:4,instructions:'Saute garlic and onion. Add pork and liver, then simmer with tomato sauce, potatoes, carrots, and raisins.',ingredients:[45,36,48,12,62,26,40,50]},
+  {id:9,name:'Afritada',category_id:4,origin_id:4,instructions:'Saute garlic and onion. Add meat, tomato sauce, potatoes, carrots, and bell pepper. Simmer until cooked.',ingredients:[14,62,48,12,6,26,40]},
+  {id:10,name:'Pancit Canton',category_id:5,origin_id:4,instructions:'Saute garlic, onion, meat, and shrimp. Add vegetables, soy sauce, and noodles. Cook until noodles are tender.',ingredients:[11,14,52,9,12,54,26,40]},
+  {id:11,name:'Lumpiang Shanghai',category_id:1,origin_id:4,instructions:'Mix ground pork, vegetables, and egg. Wrap in spring roll wrappers and deep-fry until golden brown.',ingredients:[30,12,40,26,22,55,18]},
+  {id:12,name:'Lechon Kawali',category_id:4,origin_id:4,instructions:'Boil pork belly with spices until tender. Dry the pork, then deep-fry until crispy.',ingredients:[46,51,44,4,26,18]},
+  {id:13,name:'Chicken Inasal',category_id:3,origin_id:1,instructions:'Marinate chicken in calamansi, vinegar, garlic, ginger, and lemongrass. Grill while brushing with annatto oil.',ingredients:[13,10,64,26,27,35,1]},
+  {id:14,name:'Bulalo',category_id:6,origin_id:4,instructions:'Boil beef shank and bone marrow until tender. Add corn and vegetables, then simmer before serving.',ingredients:[5,8,19,9,43,40,44]},
+  {id:15,name:'Halo-Halo',category_id:2,origin_id:4,instructions:'Layer sweet ingredients in a glass. Add crushed ice, evaporated milk, leche flan, and ube ice cream.',ingredients:[20,24,59,58,38,33,34,63]},
+];
+let nextId = 16;
+
+const catName = id => categories.find(c=>c.id===id)?.name || '—';
+const originName = id => origins.find(o=>o.id===id)?.name || '—';
+
+// ---------- State ----------
+let state = { search:'', category:null, origin:null };
+
+// ---------- Render filter chips ----------
+function renderChips(){
+  const catWrap = document.getElementById('categoryChips');
+  catWrap.innerHTML = '<div class="chip ' + (state.category===null?'active':'') + '" data-cat="all">All</div>' +
+    categories.map(c => `<div class="chip ${state.category===c.id?'active':''}" data-cat="${c.id}">${c.name}</div>`).join('');
+  catWrap.querySelectorAll('.chip').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const v = el.dataset.cat;
+      state.category = v==='all' ? null : Number(v);
+      renderChips(); renderGrid();
+    });
+  });
+
+  const origWrap = document.getElementById('originChips');
+  origWrap.innerHTML = '<div class="chip leaf ' + (state.origin===null?'active':'') + '" data-orig="all">All</div>' +
+    origins.map(o => `<div class="chip leaf ${state.origin===o.id?'active':''}" data-orig="${o.id}">${o.name}</div>`).join('');
+  origWrap.querySelectorAll('.chip').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const v = el.dataset.orig;
+      state.origin = v==='all' ? null : Number(v);
+      renderChips(); renderGrid();
+    });
+  });
+}
+
+// ---------- Render grid ----------
+function filteredFoods(){
+  return foods.filter(f=>{
+    const matchesSearch = f.name.toLowerCase().includes(state.search.toLowerCase());
+    const matchesCat = state.category===null || f.category_id===state.category;
+    const matchesOrigin = state.origin===null || f.origin_id===state.origin;
+    return matchesSearch && matchesCat && matchesOrigin;
+  });
+}
+
+function renderGrid(){
+  const list = filteredFoods();
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('emptyState');
+  const countEl = document.getElementById('resultCount');
+  const pill = document.getElementById('endpointPill');
+
+  if(state.search){
+    pill.innerHTML = `<b>GET</b> /api/foods/search/${state.search.toLowerCase()}`;
+  } else {
+    pill.innerHTML = `<b>GET</b> /api/foods`;
+  }
+
+  countEl.textContent = `${list.length} dish${list.length===1?'':'es'} returned`;
+
+  if(list.length===0){
+    grid.innerHTML='';
+    empty.classList.add('show');
+    if(state.search){
+      empty.textContent = `“status”: “error” — No food found matching '${state.search}'.`;
+    } else {
+      empty.textContent = 'No dish matches these filters — try widening your selection.';
+    }
+    return;
+  }
+  empty.classList.remove('show');
+
+  grid.innerHTML = list.map(f => `
+    <div class="card" data-id="${f.id}">
+      <div class="card-id">food_id · ${String(f.id).padStart(3,'0')}</div>
+      <h3>${f.name}</h3>
+      <div class="card-tags">
+        <span class="tag cat">${catName(f.category_id)}</span>
+        <span class="tag origin">${originName(f.origin_id)}</span>
+      </div>
+      <p class="card-instr">${f.instructions}</p>
+      <div class="card-foot">
+        <span>${f.ingredients.length} ingredients</span>
+        <span class="n">view →</span>
+      </div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.card').forEach(el=>{
+    el.addEventListener('click', ()=> openDetail(Number(el.dataset.id)));
+  });
+}
+
+// ---------- Detail panel ----------
+function openDetail(id){
+  const f = foods.find(x=>x.id===id);
+  if(!f) return;
+  const panel = document.getElementById('detailPanel');
+  panel.innerHTML = `
+    <div class="panel-top">
+      <div></div>
+      <button class="close-btn" id="closeDetail">✕</button>
+    </div>
+    <div class="req"><b style="color:var(--gold-soft)">GET</b> /api/foods/${f.id}</div>
+    <h2>${f.name}</h2>
+    <div class="card-tags">
+      <span class="tag cat">${catName(f.category_id)}</span>
+      <span class="tag origin">${originName(f.origin_id)}</span>
+    </div>
+    <div class="panel-section">
+      <h4>Ingredients · ${f.ingredients.length}</h4>
+      <div class="ingredient-list">
+        ${f.ingredients.map(iid=>`<span class="ingredient-pill">${ingredientNames[iid] || 'Unknown'}</span>`).join('')}
+      </div>
+    </div>
+    <div class="panel-section">
+      <h4>Instructions</h4>
+      <p class="instructions">${f.instructions}</p>
+    </div>
+    <div class="panel-actions">
+      <button class="btn-ghost" id="editDish">PUT · edit</button>
+      <button class="btn-ghost danger" id="deleteDish">DELETE · remove</button>
+    </div>
+  `;
+  document.getElementById('detailOverlay').classList.add('show');
+  document.getElementById('closeDetail').addEventListener('click', closeDetail);
+  document.getElementById('editDish').addEventListener('click', ()=>{
+    showToast(`PUT /api/foods/${f.id} — editing is wired up in the live API; hook your form submit handler here.`);
+  });
+  document.getElementById('deleteDish').addEventListener('click', ()=>{
+    foods.splice(foods.findIndex(x=>x.id===f.id),1);
+    closeDetail();
+    renderGrid();
+    showToast(`DELETE /api/foods/${f.id} — “Food deleted successfully.”`);
+  });
+}
+function closeDetail(){ document.getElementById('detailOverlay').classList.remove('show'); }
+document.getElementById('detailOverlay').addEventListener('click', e=>{
+  if(e.target.id==='detailOverlay') closeDetail();
+});
+
+// ---------- Add dish modal ----------
+function populateSelects(){
+  document.getElementById('f_category').innerHTML = categories.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  document.getElementById('f_origin').innerHTML = origins.map(o=>`<option value="${o.id}">${o.name}</option>`).join('');
+}
+document.getElementById('openAddModal').addEventListener('click', ()=>{
+  document.getElementById('addOverlay').classList.add('show');
+});
+document.getElementById('cancelAdd').addEventListener('click', ()=>{
+  document.getElementById('addOverlay').classList.remove('show');
+});
+document.getElementById('addOverlay').addEventListener('click', e=>{
+  if(e.target.id==='addOverlay') document.getElementById('addOverlay').classList.remove('show');
+});
+document.getElementById('addForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const name = document.getElementById('f_name').value.trim();
+  const category_id = Number(document.getElementById('f_category').value);
+  const origin_id = Number(document.getElementById('f_origin').value);
+  const instructions = document.getElementById('f_instructions').value.trim();
+  const rawIngredients = document.getElementById('f_ingredients').value.trim();
+  if(!name || !instructions) return;
+
+  const ingredientIds = rawIngredients.split(',').map(s=>s.trim()).filter(Boolean).map(nameStr=>{
+    const existing = Object.entries(ingredientNames).find(([,v])=>v.toLowerCase()===nameStr.toLowerCase());
+    if(existing) return Number(existing[0]);
+    const newId = Math.max(...Object.keys(ingredientNames).map(Number)) + 1;
+    ingredientNames[newId] = nameStr;
+    return newId;
+  });
+
+  foods.push({ id: nextId, name, category_id, origin_id, instructions, ingredients: ingredientIds });
+  nextId++;
+
+  document.getElementById('addOverlay').classList.remove('show');
+  document.getElementById('addForm').reset();
+  renderGrid();
+  showToast(`POST /api/foods — "${name}" added successfully.`);
+});
+
+// ---------- Toast ----------
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 3200);
+}
+
+// ---------- Search ----------
+document.getElementById('searchInput').addEventListener('input', e=>{
+  state.search = e.target.value;
+  renderGrid();
+});
+
+// ---------- Init ----------
+populateSelects();
+renderChips();
+renderGrid();
+</script>
+</body>
+</html>
